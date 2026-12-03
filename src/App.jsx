@@ -1,7 +1,13 @@
-import { useState } from 'react';// Import useState from React.
+import { useState, useEffect } from 'react';
 const CATEGORIES = ['Street light', 'Pothole', 'Litter', 'Damaged facility', 'Other'];
 export default function App() {
-  const [reports, setReports] = useState([]);
+  const [reports, setReports] = useState(() => {
+    const saved = localStorage.getItem('reports');
+    return saved ? JSON.parse(saved) : [];
+  });
+  useEffect(() => {
+    localStorage.setItem('reports', JSON.stringify(reports));
+  }, [reports]);
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
