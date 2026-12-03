@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import CameraCapture from './CameraCapture.jsx';
 const CATEGORIES = ['Street light', 'Pothole', 'Litter', 'Damaged facility', 'Other'];
 export default function App() {
   const [reports, setReports] = useState(() => {
@@ -6,15 +7,21 @@ export default function App() {
     return saved ? JSON.parse(saved) : [];
   });
   useEffect(() => {
-    localStorage.setItem('reports', JSON.stringify(reports));
+    try {
+      localStorage.setItem('reports', JSON.stringify(reports));
+    } catch (err) {
+      alert('Storage is full. Please delete some old reports.');
+    }
   }, [reports]);
   const [showForm, setShowForm] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [coords, setCoords] = useState(null); 
   const [locationMsg, setLocationMsg] = useState('');
+  const [photo, setPhoto] = useState(null);  
 
 function getLocation() {
     if (!navigator.geolocation) {
@@ -42,6 +49,7 @@ function getLocation() {
     setTitle('');
     setDescription('');
     setCategory(CATEGORIES[0]);
+    setPhoto(null);
     setCoords(null);
     setShowForm(true);
     getLocation(); 
@@ -52,6 +60,7 @@ function getLocation() {
     setTitle(report.title);
     setDescription(report.description);
     setCategory(report.category);
+    setPhoto(report.photo || null);
     setCoords(report.coords);
     setLocationMsg(''); 
     setShowForm(true);
@@ -66,7 +75,7 @@ if (title.trim() === '') {
     if (editingId) {
       setReports(
         reports.map((r) =>
-           r.id === editingId ? { ...r, title: title, description: description, category: category, coords: coords } : r
+           r.id === editingId ? { ...r, title: title, description: description, category: category, coords: coords, photo: photo } : r
         )
       );
     } else {
@@ -76,6 +85,7 @@ const newReport = {
       title: title,
       description: description,
       category: category,
+      photo: photo,
       coords: coords,
       status: 'Open',
       createdAt: new Date().toLocaleString(),
@@ -96,6 +106,19 @@ const newReport = {
       setReports(reports.filter((r) => r.id !== id));
     }
   }
+  
+  if (showCamera) {
+    return (
+      <CameraCapture
+        onClose={() => setShowCamera(false)}
+        onCapture={(newPhoto) => {
+          setPhoto(newPhoto);
+          setShowCamera(false);
+        }}
+      />
+    );
+  }
+
   // ----- Form screen -----
   if (showForm) {
     return (
@@ -128,6 +151,16 @@ const newReport = {
             </label>
           </p>
 
+          <p><strong>Photo:</strong></p>
+          {photo && <img src={photo} alt="Issue" className="photo" />}
+          <button type="button" onClick={() => setShowCamera(true)}>
+            {photo ? 'Retake photo' : 'Take photo'}
+          </button>
+          {photo && (
+            <button type="button" className="grey" onClick={() => setPhoto(null)}>Remove photo</button>
+          )}
+
+          
            <p>
             <strong>Location: </strong>
             {coords
@@ -138,7 +171,7 @@ const newReport = {
           <br />
           
           <button type="submit">Save</button>
-          <button type="button" onClick={() => setShowForm(false)}>Cancel</button>
+          <button type="button"  className="grey" onClick={() => setShowForm(false)}>Cancel</button>
         </form>
       </main>
     );
@@ -152,6 +185,7 @@ const newReport = {
       {reports.length === 0 && <p>No reports yet.</p>}
       {reports.map((report) => (
         <div key={report.id}>
+          {report.photo && <img src={report.photo} alt={report.title} className="photo" />}
           <h2>{report.title}</h2>
           <p>{report.category} | {report.status} | {report.createdAt}</p>
           <p>{report.description}</p>
