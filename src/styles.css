@@ -42,3 +42,8 @@ main > div {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 main > div p { margin: 4px 0; color: #4b5563; }
+main > div button {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+button.delete { background: #b91c1c; }
