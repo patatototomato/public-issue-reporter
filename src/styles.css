@@ -47,3 +47,5 @@ main > div button {
   font-size: 14px;
 }
 button.delete { background: #b91c1c; }
+
+a { color: #1d4ed8; }
