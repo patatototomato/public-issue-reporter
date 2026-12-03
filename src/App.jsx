@@ -66,7 +66,7 @@ if (title.trim() === '') {
     if (editingId) {
       setReports(
         reports.map((r) =>
-          r.id === editingId ? { ...r, title: title, description: description, category: category } : r
+           r.id === editingId ? { ...r, title: title, description: description, category: category, coords: coords } : r
         )
       );
     } else {
