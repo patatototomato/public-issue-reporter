@@ -76,10 +76,12 @@ const newReport = {
       title: title,
       description: description,
       category: category,
+      coords: coords,
       status: 'Open',
       createdAt: new Date().toLocaleString(),
     };
    setReports([newReport, ...reports]);
+    }
     setShowForm(false);
   }
     function toggleStatus(id) {
