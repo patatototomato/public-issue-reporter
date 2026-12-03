@@ -13,9 +13,17 @@ export default function App() {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
   function openForm() {
+    setEditingId(null);
     setTitle('');
     setDescription('');
     setCategory(CATEGORIES[0]);
+    setShowForm(true);
+  }
+   function openEditForm(report) {
+    setEditingId(report.id);
+    setTitle(report.title);
+    setDescription(report.description);
+    setCategory(report.category);
     setShowForm(true);
   }
   function handleSubmit(event) {        // CREATE: save a new report when the form is submitted
@@ -24,6 +32,13 @@ if (title.trim() === '') {
       alert('Please enter a title');
       return;
     }
+    if (editingId) {
+      setReports(
+        reports.map((r) =>
+          r.id === editingId ? { ...r, title: title, description: description, category: category } : r
+        )
+      );
+    } else {
 const newReport = {
       id: Date.now(), // unique id based on the current time
       title: title,
@@ -34,6 +49,18 @@ const newReport = {
     };
    setReports([newReport, ...reports]);
     setShowForm(false);
+  }
+    function toggleStatus(id) {
+    setReports(
+      reports.map((r) =>
+        r.id === id ? { ...r, status: r.status === 'Open' ? 'Resolved' : 'Open' } : r
+      )
+    );
+  }
+     function deleteReport(id) {
+    if (window.confirm('Delete this report? This cannot be undone.')) {
+      setReports(reports.filter((r) => r.id !== id));
+    }
   }
   // ----- Form screen -----
   if (showForm) {
