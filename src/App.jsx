@@ -1,6 +1,19 @@
 import { useState, useEffect } from 'react';
 import CameraCapture from './CameraCapture.jsx';
-const CATEGORIES = ['Street light', 'Pothole', 'Litter', 'Damaged facility', 'Other'];
+const CATEGORIES = [
+  'Street light',
+  'Pothole',
+  'Pavement',
+  'Traffic sign',
+  'Litter',
+  'Fly-tipping',
+  'Graffiti',
+  'Flooding',
+  'Park & bench',
+  'Bus stop',
+  'Abandoned vehicle',
+  'Other',
+];
 export default function App() {
   const [reports, setReports] = useState(() => {
     const saved = localStorage.getItem('reports');
