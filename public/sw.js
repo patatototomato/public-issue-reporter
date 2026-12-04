@@ -22,3 +22,4 @@ self.addEventListener('fetch', (event) => {  // Every time the app asks for a fi
       });
     })
   );
+});
