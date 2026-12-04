@@ -108,6 +108,23 @@ const newReport = {
     }
   }
 
+ async function shareReport(report) {
+    let text = report.category + ': ' + report.title;
+    if (report.description) text += '\n' + report.description;
+    if (report.coords) {
+      text += '\nLocation: https://www.openstreetmap.org/?mlat=' +
+        report.coords.latitude + '&mlon=' + report.coords.longitude;
+    }
+if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Issue report: ' + report.title, text: text });
+      } catch (err){}       
+    } else {
+      alert('Sharing is not supported on this device');
+    }
+  }
+
+  
   const visibleReports = filter === 'All' ? reports : reports.filter((r) => r.category === filter);
   const openCount = reports.filter((r) => r.status === 'Open').length;
   const resolvedCount = reports.length - openCount;
@@ -233,6 +250,7 @@ const newReport = {
             {report.status === 'Open' ? 'Mark resolved' : 'Reopen'}
           </button>
           <button onClick={() => openEditForm(report)}>Edit</button>
+          <button onClick={() => shareReport(report)}>Share</button>
           <button className="delete" onClick={() => deleteReport(report.id)}>Delete</button>
         </div>
       ))}
