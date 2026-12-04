@@ -17,6 +17,7 @@ export default function App() {
   const [showCamera, setShowCamera] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [title, setTitle] = useState('');
+  const [filter, setFilter] = useState('All'); 
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [coords, setCoords] = useState(null); 
@@ -106,7 +107,12 @@ const newReport = {
       setReports(reports.filter((r) => r.id !== id));
     }
   }
-  
+
+  const visibleReports = filter === 'All' ? reports : reports.filter((r) => r.category === filter);
+  const openCount = reports.filter((r) => r.status === 'Open').length;
+  const resolvedCount = reports.length - openCount;
+
+
   if (showCamera) {
     return (
       <CameraCapture
@@ -181,9 +187,27 @@ const newReport = {
     <main>
       <h1>Issue Reporter</h1>
       <p>Report broken street lights, potholes, litter and more.</p>
+      
+<p className="stats">
+        {reports.length} reports · {openCount} open · {resolvedCount} resolved
+      </p>
+      
       <button onClick={openForm}>+ New report</button>
-      {reports.length === 0 && <p>No reports yet.</p>}
-      {reports.map((report) => (
+
+<nav className="filters">
+        {['All', ...CATEGORIES].map((c) => (
+          <button
+            key={c}
+            className={filter === c ? 'chip active' : 'chip'}
+            onClick={() => setFilter(c)}
+          >
+            {c}
+          </button>
+        ))}
+      </nav>
+      
+      {visibleReports.length === 0 && <p>No reports here yet.</p>}
+      {visibleReports.map((report) => (
         <div key={report.id}>
           {report.photo && <img src={report.photo} alt={report.title} className="photo" />}
           <h2>{report.title}</h2>
