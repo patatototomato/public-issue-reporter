@@ -14,6 +14,26 @@ const CATEGORIES = [
   'Abandoned vehicle',
   'Other',
 ];
+// An icon for each category, shown on cards, filters and the form
+const ICONS = {
+  'Street light': '💡',
+  'Pothole': '🕳️',
+  'Pavement': '🚶',
+  'Traffic sign': '🚦',
+  'Litter': '🗑️',
+  'Fly-tipping': '🛋️',
+  'Graffiti': '🎨',
+  'Flooding': '🌊',
+  'Park & bench': '🌳',
+  'Bus stop': '🚏',
+  'Abandoned vehicle': '🚗',
+  'Other': '📌',
+};
+// Get the icon for a category (old reports may use a category that is no longer in the list)
+function iconFor(category) {
+  return ICONS[category] || '📌';
+}
+
 export default function App() {
   const [reports, setReports] = useState(() => {
     const saved = localStorage.getItem('reports');
@@ -156,117 +176,172 @@ if (navigator.share) {
   }
 
   // ----- Form screen -----
-  if (showForm) {
+ if (showForm) {
     return (
       <main>
-        <h1>{editingId ? 'Edit report' : 'New report'}</h1>
-        <form onSubmit={handleSubmit}>
-          <p>
-            <label>
-              Title
-              <br />
-              <input value={title} onChange={(e) => setTitle(e.target.value)} />
-            </label>
-          </p>
-          <p>
-            <label>
-              Description
-              <br />
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
-            </label>
-          </p>
-          <p>
-            <label>
-              Category
-              <br />
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </label>
-          </p>
+        {/* Top bar with a back button */}
+        <header className="form-header">
+          <button type="button" className="back" onClick={() => setShowForm(false)}>‹ Back</button>
+          <h1>{editingId ? 'Edit report' : 'New report'}</h1>
+        </header>
 
-          <p><strong>Photo:</strong></p>
-          {photo && <img src={photo} alt="Issue" className="photo" />}
-          <button type="button" onClick={() => setShowCamera(true)}>
-            {photo ? 'Retake photo' : 'Take photo'}
-          </button>
-          {photo && (
-            <button type="button" className="grey" onClick={() => setPhoto(null)}>Remove photo</button>
-          )}
+        <form className="form" onSubmit={handleSubmit}>
+          {/* Controlled inputs: the value comes from state, onChange updates state */}
+          <label className="field">
+            Title
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Street light not working"
+            />
+          </label>
 
-          
-           <p>
-            <strong>Location: </strong>
-            {coords
-              ? coords.latitude.toFixed(5) + ', ' + coords.longitude.toFixed(5)
-              : locationMsg || 'Not captured'}
-          </p>
-          <button type="button" onClick={getLocation}>Update location</button>
-          <br />
-          
-          <button type="submit">Save</button>
-          <button type="button"  className="grey" onClick={() => setShowForm(false)}>Cancel</button>
+          <label className="field">
+            Description
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="What is wrong and where exactly?"
+            />
+          </label>
+
+          <label className="field">
+            Category
+            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>{iconFor(c)} {c}</option>
+              ))}
+            </select>
+          </label>
+
+          {/* Photo: a dashed box before a photo is taken, a preview after */}
+          <div className="field">
+            <span className="field-label">Photo</span>
+            {photo ? (
+              <>
+                <img src={photo} alt="Issue" className="preview" />
+                <div className="row">
+                  <button type="button" className="btn-outline" onClick={() => setShowCamera(true)}>Retake photo</button>
+                  <button type="button" className="btn-outline grey" onClick={() => setPhoto(null)}>Remove</button>
+                </div>
+              </>
+            ) : (
+              <button type="button" className="photo-placeholder" onClick={() => setShowCamera(true)}>
+                <span className="placeholder-icon">📷</span>
+                Tap to take a photo
+              </button>
+            )}
+          </div>
+
+          {/* Location shown in a small box with an Update button */}
+          <div className="field">
+            <span className="field-label">Location</span>
+            <div className="location-box">
+              <span className="location-icon">📍</span>
+              <span className="location-text">
+                {coords
+                  ? coords.latitude.toFixed(5) + ', ' + coords.longitude.toFixed(5)
+                  : locationMsg || 'Not captured'}
+              </span>
+              <button type="button" className="link-button" onClick={getLocation}>Update</button>
+            </div>
+          </div>
+
+          <div className="form-actions">
+            <button type="submit" className="btn-primary">Save report</button>
+            <button type="button" className="btn-outline grey" onClick={() => setShowForm(false)}>Cancel</button>
+          </div>
         </form>
       </main>
     );
   }
-   // ----- List screen (READ) -----
+
+  // ----- List screen (READ) -----
   return (
     <main>
-      <h1>Issue Reporter</h1>
-      <p>Report broken street lights, potholes, litter and more.</p>
-      
-<p className="stats">
-        {reports.length} reports · {openCount} open · {resolvedCount} resolved
-      </p>
-      
-      <button onClick={openForm}>+ New report</button>
+      {/* Header with app logo, title and report counts */}
+      <header className="app-header">
+        <div className="brand">
+          <span className="logo">📍</span>
+          <div>
+            <h1>Issue Reporter</h1>
+            <p>Report broken street lights, potholes, litter and more.</p>
+          </div>
+        </div>
+        <div className="stats">
+          <div><strong>{reports.length}</strong><span>Total</span></div>
+          <div><strong>{openCount}</strong><span>Open</span></div>
+          <div><strong>{resolvedCount}</strong><span>Resolved</span></div>
+        </div>
+      </header>
 
-<nav className="filters">
+      {/* Category filter buttons; the selected one gets the "active" style */}
+      <nav className="filters">
         {['All', ...CATEGORIES].map((c) => (
           <button
             key={c}
             className={filter === c ? 'chip active' : 'chip'}
             onClick={() => setFilter(c)}
           >
-            {c}
+            {c === 'All' ? 'All' : iconFor(c) + ' ' + c}
           </button>
         ))}
       </nav>
-      
-      {visibleReports.length === 0 && <p>No reports here yet.</p>}
-      {visibleReports.map((report) => (
-        <div key={report.id}>
-          {report.photo && <img src={report.photo} alt={report.title} className="photo" />}
-          <h2>{report.title}</h2>
-          <p>{report.category} | {report.status} | {report.createdAt}</p>
-          <p>{report.description}</p>
 
-{report.coords ? (
-            <p>
+      {/* Empty state when there is nothing to show */}
+      {visibleReports.length === 0 && (
+        <div className="empty">
+          <div className="empty-icon">🏙️</div>
+          <h2>No reports here yet</h2>
+          <p>Tap the + button to report your first issue.</p>
+        </div>
+      )}
+
+      {/* One card for each report in the chosen category */}
+      {visibleReports.map((report) => (
+        <article className="card" key={report.id}>
+          {report.photo && <img src={report.photo} alt={report.title} className="card-photo" />}
+
+          <div className="card-body">
+            <div className="card-top">
+              <h2>{report.title}</h2>
+              <span className={report.status === 'Open' ? 'badge open' : 'badge resolved'}>
+                {report.status}
+              </span>
+            </div>
+
+            <p className="meta">{iconFor(report.category)} {report.category} · {report.createdAt}</p>
+            {report.description && <p className="desc">{report.description}</p>}
+
+            {/* Location with a link to the map */}
+            {report.coords ? (
               <a
+                className="location-link"
                 href={`https://www.openstreetmap.org/?mlat=${report.coords.latitude}&mlon=${report.coords.longitude}#map=18/${report.coords.latitude}/${report.coords.longitude}`}
                 target="_blank"
                 rel="noreferrer"
               >
-                📍 {report.coords.latitude.toFixed(5)}, {report.coords.longitude.toFixed(5)} (view map)
+                📍 {report.coords.latitude.toFixed(5)}, {report.coords.longitude.toFixed(5)} · View map
               </a>
-            </p>
-          ) : (
-            <p>No location</p>
-          )}
+            ) : (
+              <p className="meta">📍 No location</p>
+            )}
+          </div>
 
           {/* Action buttons for each report */}
-          <button onClick={() => toggleStatus(report.id)}>
-            {report.status === 'Open' ? 'Mark resolved' : 'Reopen'}
-          </button>
-          <button onClick={() => openEditForm(report)}>Edit</button>
-          <button onClick={() => shareReport(report)}>Share</button>
-          <button className="delete" onClick={() => deleteReport(report.id)}>Delete</button>
-        </div>
+          <div className="card-actions">
+            <button className="btn-small primary" onClick={() => toggleStatus(report.id)}>
+              {report.status === 'Open' ? 'Mark resolved' : 'Reopen'}
+            </button>
+            <button className="btn-small" onClick={() => openEditForm(report)}>Edit</button>
+            <button className="btn-small" onClick={() => shareReport(report)}>Share</button>
+            <button className="btn-small danger" onClick={() => deleteReport(report.id)}>Delete</button>
+          </div>
+        </article>
       ))}
+
+      {/* Floating "+" button to create a new report */}
+      <button className="fab" onClick={openForm} aria-label="New report">+</button>
     </main>
   );
 }
