@@ -19,7 +19,7 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: var(--bg);
+  background: linear-gradient(180deg, #dff5ec 0%, #eef6ff 100%) fixed;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
@@ -232,6 +232,7 @@ h1, h2, p { margin: 0; }
   padding: 8px 12px;
   font-size: 14px;
   font-weight: 600;
+   flex: 1;
 }
 
 .btn-small.primary {
