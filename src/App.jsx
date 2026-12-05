@@ -265,7 +265,7 @@ if (navigator.share) {
           <span className="logo">📍</span>
           <div>
             <h1>Issue Reporter</h1>
-            <p>Report broken street lights, potholes, litter and more.</p>
+            <p>Help keep your neighbourhood safe and clean. Report public issues with a photo and your exact location.</p>
           </div>
         </div>
         <div className="stats">
